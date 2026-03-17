@@ -26,7 +26,7 @@
 		<ul>
 			<li><a class="nave" href="#Projets">projets</a></li>
 			<li><a class="nave" href="#Contact">contact</a></li>
-			<li><a class="nave" href="/index.html">logout</a></li>
+			<li><a class="nave" href="./index.html">logout</a></li>
 			<li><img src="./assets/icons/instagram.png" alt="Instagram"></li>
 		</ul>
 	</nav>
@@ -50,13 +50,14 @@
 			<h2 id="Projets">Mes Projets</h2>
 			
 			<div class="editer">
-				<a id="fenetre" > 
-				<i class="editColor fas fa-edit"></i></a>
+				<a id="fenetre" href="#" > 
+				   <i class="editColor fas fa-edit"></i>
+				</a>
 				<span>modifier</span>
 			</div>
 		</div>
-		<div class="gallery">
-			
+		<div class="maxGallery">
+			<!-- Affichage en dynamique de la galerie en grand des tx de Bluel-->
 		</div>
 	</section>
 	<section id="contact">
@@ -83,9 +84,11 @@
                 <div class="popup-header">
                     <button class="close-popup">&times;</button>
                 </div>
+
                 <h2>Galerie Photo</h2>
-                <!-- Images miniatures -->
+                <!-- Affichage des Images miniatures des Tx -->
                 <div class="popup-grid1"></div>
+
                 <hr>
                 <div class="splitPhoto">
                     <button class="ajoutPhoto">Ajouter une photo</button>
@@ -104,27 +107,29 @@
                 <!-- Images miniatures --> 
 				<form id="uploadForm">
                 	<div class="upload-section" >
-						<!--div class="icon-container">
+						<!--<div class="icon-container">
 							<i class="fa-solid fa-photo-film"></i>
 						</div>
 						<div class="btn-photo">
 							<input type="file" id="fileImg" accept="image/jpeg, image/png" hidden>
 							<label for="fileImg">+ Ajouter Photo</label>
 						</div>
-						<div class="upload-info">jpg, png : 4m0 max</div-->
+						<div class="upload-info">jpg, png : 4m0 max</div> -->
 					</div>  
                 	<div class="form-section">
                     	<label for="title">Titre</label>
                     	<input type="text" id="title" >
                     	<label for="category">Catégorie</label>
+						 
                     	<select id="lstcateg">
-                        <option class="optSelect"></option>
+                          <option class="optSelect"></option>
                     	</select>
+					 
                     	<hr>
                     	<div class="btn-submit">
                         	<input type="submit" id="submitBtn" value="Valider" class="enabled remplir">
                     	</div>
-                    	<p id="errorMessage" ></p>
+                    	<p id="errorMessage" class="" ></p>
                     	<p id="statous"></p>
                 	</div>
 				</form>
@@ -143,5 +148,5 @@
 </footer>
 
 </body>
-<script type="module" src="modal.js" defer></script>
+<script type="module" src="modalBus.js" defer></script>
 </html>

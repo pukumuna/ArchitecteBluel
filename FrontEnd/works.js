@@ -1,43 +1,31 @@
-//Variable Gallerie et icone
-let garbage = "";
-let valGalerie = '.gallery';
+//constante Grille Gallerie
+const galery = document.querySelector(".maxGallery");    // 27-02-26
+
+window.localStorage.removeItem('works');  // 20/01/25 à supprimer
 //Récupération des works eventuellement stockées dans le localStorage
-let works = window.localStorage.getItem('works');
+let wlstWorks = window.localStorage.getItem('works'); //works = "";
 
-if (works === null) {
+if (wlstWorks === null) {
     // Récupération des works depuis l'API
-    const works = await fetch("http://localhost:5678/api/works").then(works => works.json()); // Fusionner
+    //nst reponse = await fetch("http://localhost:5678/api/works").then(works => works.json()); // Fusionner
     //const reponse = await fetch('works-data.json');
-    //works   = await reponse.json();
-    
+    const reponse = await fetch("http://localhost:5678/api/works");
+    let jsWorks   = await reponse.json(); //works au format JS
+    console.log("works oyé oyé : " + jsWorks[0].title);
     // Transformation des works en JSON (sérialiser)
-    const valeurWorks = JSON.stringify(works);
+    const wlstWorks = JSON.stringify(jsWorks);
     // Stockage des informations dans le localStorage (sorte de sauvegarde light)
-    window.localStorage.setItem("works", valeurWorks);
-} else {
-    works = JSON.parse(works);
-}
+    window.localStorage.setItem("works", wlstWorks);
+}    
 
-console.log("works : ");  console.log(works);
-afficherTravaux(works, valGalerie, garbage);
+const works = JSON.parse(window.localStorage.getItem('works'));
+console.log("Test works local store : " + works[0].title);
 
-//Affichage dynamique de la liste deroulante de catégorie
-const listeCat = document.querySelector(".catFiltre");
-const labelCat = document.createElement("label");
-const sautLigne = document.createElement("br");
-labelCat.for = "Catégorie";
-labelCat.innerText = "Catégorie";
-const selectCat = document.createElement("select");
-selectCat.id = "Catégorie";
-selectCat.name = "Catégorie";
-const optionCat = document.createElement("option");
-optionCat.value = "All";
-optionCat.selected = "selected";
-optionCat.innerText = "Toutes catégories";
-selectCat.appendChild(optionCat);
-listeCat.appendChild(labelCat);
-listeCat.appendChild(selectCat); // Ajout autres options !!!
 
+afficherTravaux(works);
+
+//Affichage dynamique de la liste de catégorie
+//Pour permettre le Filtrage par type(catégotie) de travaux
 let categories = window.localStorage.getItem('categories');
 if (categories === null) {
     const categories = await fetch("http://localhost:5678/api/categories").then(categories => categories.json());
@@ -49,25 +37,42 @@ if (categories === null) {
 } else {
     categories = JSON.parse(categories);
 }
+const categFiltre = document.querySelector(".categFiltre");
+//D'abord Catégories "Tous"
+const categDiv  = document.createElement("div");
+const categLien = document.createElement("a");
+categLien.href="#"; //Ces 5 lignes attributs du lien <a...>
+//categLien.id = 0;  //Modifier à cause du focus
+//categLien.dataset.id =  0; //Modifier à cause du focus
+categLien.id = "tous";
+categLien.dataset.name = "Tous"; 
+categLien.innerText = "Tous";
+categLien.classList.add("categActive");
+categLien.classList.add("categNormal");
+categDiv.appendChild(categLien);
+categFiltre.appendChild(categDiv);
+//Ensuite autres Catégories "Objets", ...
 for (let i=0; i < categories.length; i++) {
     const categorie = categories[i];
-    
-    const optionCat = document.createElement("option");
-    optionCat.value = categorie.name;
-    //optionCat.selected = "selected";
-    optionCat.innerText = categorie.name;
-    selectCat.appendChild(optionCat);
-    listeCat.appendChild(selectCat);
+    const categDiv  = document.createElement("div");
+    const categLien = document.createElement("a");
+
+    //categLien.id = i+1;  //Modifier à cause du focus
+    //categLien.dataset.id =  categorie.id; //Modifier à cause du focus
+    categLien.href="#";
+    categLien.id= categorie.name;
+    categLien.innerText = categorie.name;
+    categLien.dataset.name = categorie.name;   
+    categLien.classList.add("categNormal");
+    categDiv.appendChild(categLien);
+    categFiltre.appendChild(categDiv);
 }
 
 //Affichage dynamique de la liste des Travaux de Architecte
-function afficherTravaux(projets, galerie, garbage) {
-    //const galery = document.querySelector(".gallery");
-    const galery = document.querySelector(`${galerie}`);
+function afficherTravaux(projets) {
+    
     galery.innerHTML = ``;
-    if (!garbage) {
-        //ajout icone poubelle sur image
-    }
+     
     for (let i=0; i < projets.length; i++) {
         const projet = projets[i];
         const figure = document.createElement("figure");
@@ -76,57 +81,61 @@ function afficherTravaux(projets, galerie, garbage) {
         image.src=projet.imageUrl;
         image.alt=projet.title; 
         caption.innerText=projet.title;
+        
         figure.appendChild(image);
-        const icon = document.createElement('i');
-        icon.classList.add('fa', 'fa-trash-can');
-        icon.addEventListener('click', () => {
-            alert('Image supprimée !');
-            figure.remove(); // Suppression du conteneur
-        });
-        figure.appendChild(icon);
-        if (!garbage) {
-            //ajout icone sur image
-        }
+        
         figure.appendChild(caption);
 
         galery.appendChild(figure);
+
     }
 }
-// Event listener sur categorie clicquee
-listeCat.addEventListener("change", (e) => {
-    filtreObjects(e.target.value);
-    console.log(e.target.value);
-    console.log(e.target.parentElement);
-  });
+// Event listener sur categorie clicquée | Ctrl en cas de Click / Catégorie
+// Ctrl que l'id du lien correpond à la catégorie de l'élément
+ 
+const liensCateg = document.querySelectorAll(".categFiltre a");
+//Scan de tous les liens "liensCateg" pour savoir lequel a été cliqué
+for (let i=0; i < liensCateg.length; i++) {
+    let categLien = liensCateg[i];
+    categLien.addEventListener ("click", (event) => {
+        categLien.classList.add("categActive");
+        // dataset.name = name de la catégorie    
+        filtreObjects(event.target.dataset.name);
+        let categorieName = event.target.dataset.name;
+        for (let j=0; j < liensCateg.length; j++) {
+            let categLien = liensCateg[j]; 
+            categLien.classList.add("categNormal");            
+            if (!(categLien.dataset.name === categorieName)) {
+                categLien.classList.remove("categActive");        
+            }
+        };
+        categLien.href = "#`${event.target.dataset.name}`";
+    })
+} 
 
 // Filtre objets sur la categorie selectionnee
-function filtreObjects(name) { // name de la categorie
-    if (name === "All") {
-        afficherTravaux(works, valGalerie, garbage);
+function filtreObjects(name) { // "name" = event.target.dataset.name
+    if (name === "Tous") {
+        afficherTravaux(works);
     } else {
-      const objetsFiltres =  works.filter(obj => obj.category.name === name);
-      afficherTravaux(objetsFiltres, valGalerie, garbage);
+      const worksFiltres =  
+      works.filter(obj => obj.category.name === name);
+      afficherTravaux(worksFiltres);
     }
   }
-/*     ************************************************************** --- */
-/*     **************************** Modal *************************** --- */
-/*     ************************************************************** --- */
 
-console.log("execution de la fonction modale:1");
-const modal = document.getElementById("boiteModal"); 
-modal.addEventListener("click", (event) =>{
+  // Initialisation à "tous" en cas de click sur nav Projets
+  const aHeader = document.querySelector("header a[href='#Projets']");
+  aHeader.addEventListener("click", (event) => {
+    const initFiltre = document.querySelectorAll(".categFiltre a");
+    initFiltre[0].classList.add("categNormal");
+    initFiltre[0].classList.add("categActive");
+    for (let i=1; i < initFiltre.length; i++) {
+        initFiltre[i].classList.add("categNormal");
+        initFiltre[i].classList.remove("categActive");
+    }
+  }) 
 
-    console.log("execution de la fonction modale:2");
-     
-    let garbage = "modal"
-    let valGalerie = ".galerie"
-    let portfolio  = document.getElementById("portfolio");
-    portfolio.style.background = "rgba(0, 0, 0, 0.6)"; 
-    //portfolio.setAttribute("class", "portfolioRgba");
-    let boitemodal = document.getElementById("portfolio");
-    boitemodal.style.visibility = "visible"; 
-    
-    //afficherTravaux(works, valGalerie, garbage); 
-    
-    
-});
+  
+  
+

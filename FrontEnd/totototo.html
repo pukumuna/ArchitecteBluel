@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document-Toto-toto</title>
+</head>
+<body>
+    <select id="greet"  onclick="getOption()">
+        <option>Choisissez votre categorie</option>
+        <option value="hello">Bonjour</option>
+        <option value="goodbye">Au revoir</option>
+        <option value="seeYou">À bientôt...</option>
+    </select>
+
+    <script>
+        function getOption() {
+            console.log(document.getElementById('greet').value);
+        }
+    </script>
+
+
+</body>
+    let objCategory = {"id":categoryIdIsrt, "name": categoryNameIsrt};
+                                    // Retabli au 21-01-26
+    Voici ma FormData avec categoryIdIsrt="1" et useridIsrt="1".  
+                          
+    const fdWork = new FormData();
+    fdWork.append("title", titleInput.value.trim());
+    fdWork.append("imageUrl", fileInput.files[0]);
+    fdWork.append("categoryId", categoryIdIsrt);
+    fdWork.append("userId", useridIsrt);
+    
+    Quand je l'envoie la reponse du server = "413" ; l'envoi
+    avec le fichier sans extension ".name" la reponse du server = "400".   
+
+    try {
+      const response = await fetch("http://localhost:5678/api/works/", {
+        method: "POST",
+        headers: {
+            "Authorization": `Bearer ${tokenIsrt}`,
+            "Content-Type" : "application/json" 
+        },
+        body: fdWork
+        //body: JSON.stringify(workObjet) // 20-01-25
+      });
+       
+      if (response.ok) {
+</html>
