@@ -449,6 +449,8 @@ footer nav ul {
 	/*grid-column-gap: 8px;
 	grid-row-gap: 2px;*/
 	grid-gap: 20px 1px;
+	max-height: 80vh; /* max 80% de la hauteur écran */
+    overflow-y: auto;
 }   
 
 
@@ -480,6 +482,7 @@ footer nav ul {
 }
 .popup-content1 .splitPhoto {
 	display: flex;
+	margin-bottom: 12px;
 	justify-content: center;
 }
 
